@@ -1,3 +1,5 @@
+import { CHAIR_SEAT, CHAIR_SEATED_HEIGHT } from './seating';
+import { CarriedProps, useCarryRig } from '../quest/QuestProps';
 import { useRef, useMemo } from 'react';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
@@ -12,7 +14,7 @@ useGLTF.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
 
 const SPEED = 1.5; // 米/秒，闲庭信步
 const CHARACTER_SCALE = 1.45;
-const SEATED_GROUP_Y = 0.5; // 把臀部抬到摇椅坐垫上，避免腿部陷入坐垫
+const SEATED_GROUP_Y = CHAIR_SEATED_HEIGHT;
 
 type CharacterAction = 'wait' | 'walk' | 'sit';
 
@@ -34,10 +36,18 @@ export default function Kid() {
   const posRef = useRef({ x: 0, z: 19.2 });
   const yawRef = useRef(Math.PI); // 面朝北（-z，进院方向）
   const tRef = useRef(0);
+  const wasSeated = useRef(false);
+  const hand = useMemo(() => {
+    let found: THREE.Object3D | undefined;
+    scene.traverse(object => { if (/RightHand$/.test(object.name)) found = object; });
+    return found;
+  }, [scene]);
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05); // 切后台回来防跳变
     const g = useGame.getState();
+    if (wasSeated.current && !g.seated) posRef.current = { ...g.kidPos };
+    wasSeated.current = g.seated;
     const t = tRef.current += dt;
     if (!g.target) {
       movementActionRef.current = null;
@@ -79,7 +89,7 @@ export default function Kid() {
           const id = g.pendingHotspot;
           g.setPendingHotspot(null);
           if (id === 'rocking-chair') {
-            posRef.current = { x: 0.5, z: 1.25 };
+            posRef.current = { ...CHAIR_SEAT };
             yawRef.current = 0; // 坐下后背靠椅背，面朝院外（南侧）
             g.setKidPos(posRef.current);
             g.setSeated(true);
@@ -97,16 +107,22 @@ export default function Kid() {
       group.current.rotation.y = THREE.MathUtils.lerp(
         group.current.rotation.y, yawRef.current, Math.min(1, dt * 10),
       );
-      const bob = g.target ? Math.abs(Math.sin(t * 8)) * 0.06 : Math.sin(t * 2) * 0.01;
+      const bob = g.seated ? 0 : g.target ? Math.abs(Math.sin(t * 8)) * 0.06 : Math.sin(t * 2) * 0.01;
       group.current.position.y = (g.seated ? SEATED_GROUP_Y : 0) + bob;
     }
   });
 
+  // Register after the animation mixer and locomotion so the hand pose survives this frame.
+  const carrier = useCarryRig(hand, scene.getObjectByName('mixamorigRightArm'), group);
+
   return (
+    <>
     <group ref={group} position={[0, 0, 19.2]}>
       <group ref={modelGroup}>
         <primitive object={scene} scale={CHARACTER_SCALE} />
       </group>
     </group>
+    <CarriedProps carrier={carrier} />
+    </>
   );
 }

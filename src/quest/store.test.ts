@@ -23,3 +23,19 @@ it('continues gameplay if the browser refuses to save',()=>{
  useQuest.getState().advance();vi.runAllTimers();
  expect(useQuest.getState().step).toBe(2);expect(useQuest.getState().busy).toBe(false);
 });
+
+it('clicking the chair directly completes the final task without the task button',()=>{
+ useQuest.setState({step:9,busy:false,guiding:true});
+ useGame.getState().setSeated(true);
+ expect(useQuest.getState()).toMatchObject({step:10,busy:false,guiding:false});
+ expect(localStorage.setItem).toHaveBeenCalledWith(SAVE_KEY,'10');
+});
+
+it('the final task waits for the character to reach the seat',()=>{
+ useQuest.setState({step:9});
+ useGame.setState({seated:false,kidPos:{x:.5,z:2.7}});
+ useQuest.getState().advance();vi.runAllTimers();
+ expect(useQuest.getState()).toMatchObject({step:9,busy:true});
+ useGame.getState().setSeated(true);
+ expect(useQuest.getState()).toMatchObject({step:10,busy:false});
+});

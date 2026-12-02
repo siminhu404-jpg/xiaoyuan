@@ -1,3 +1,4 @@
+import { CHAIR_APPROACH, CHAIR_SEAT } from './seating';
 import type { Hotspot, HotspotId } from '../content/types';
 
 type HotspotAction =
@@ -17,8 +18,8 @@ export function getHotspotAction(hotspot: Hotspot): HotspotAction {
     return {
       kind: 'sit',
       id: hotspot.id,
-      target: { x: hotspot.standAt[0], z: hotspot.standAt[1] },
-      seat: { x: hotspot.position[0], z: hotspot.position[1] },
+      target: { ...CHAIR_APPROACH },
+      seat: { ...CHAIR_SEAT },
     };
   }
 

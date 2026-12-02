@@ -1,3 +1,4 @@
+import { CHAIR_APPROACH } from '../systems/seating';
 import { create } from 'zustand';
 import type { HotspotId } from '../content/types';
 
@@ -41,14 +42,18 @@ export const useGame = create<GameState>((set) => ({
   openHotspot: null,
   pumpPulse: 0,
   setPhase: (phase) => set({ phase }),
-  setTarget: (target) => set({ target }),
+  setTarget: (target) => set((state) => target && state.seated
+    ? { target, seated: false, kidPos: { ...CHAIR_APPROACH } }
+    : { target }),
   setPendingHotspot: (pendingHotspot) => set({ pendingHotspot }),
   setGateOpen: (gateOpen) => set({ gateOpen }),
   setOpenHotspot: (openHotspot) => set({ openHotspot }),
   kidPos: { x: 0, z: 19.2 },
   seated: false,
   setKidPos: (kidPos) => set({ kidPos }),
-  setSeated: (seated) => set({ seated }),
+  setSeated: (seated) => set((state) => !seated && state.seated
+    ? { seated, kidPos: { ...CHAIR_APPROACH } }
+    : { seated }),
   lowPerf: false,
   enableLowPerf: () => set({ lowPerf: true }),
   triggerPump: () => set({ pumpPulse: Date.now() }),
