@@ -1,3 +1,6 @@
+import QuestGuide from './quest/QuestGuide';
+import QuestPanel from './quest/QuestPanel';
+import QuestProps from './quest/QuestProps';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -79,9 +82,12 @@ function Courtyard() {
         <FollowCamera />
         <IntroSequence />
         <KeyboardMove />
+        <QuestGuide />
+        {playing && <QuestProps />}
         {playing && <Suspense fallback={null}><AmbientLife /></Suspense>}
         <PerformanceGuard />
       </Canvas>
+      <QuestPanel />
       <MemoryCard />
       <TitleScreen ready={ready && kidReady && gateReady} />
     </>

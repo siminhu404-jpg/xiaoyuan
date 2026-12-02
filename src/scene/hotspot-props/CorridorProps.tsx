@@ -1,3 +1,4 @@
+import { useQuest } from '../../quest/store';
 import { ASSET_PATHS } from '../../content/assets';
 import { useHotspotAnim } from '../../systems/useHotspotAnim';
 import { LANDMARKS, PARTITION, STRUCTURES, GRAPE_VINE_OFFSETS } from '../layout';
@@ -84,6 +85,9 @@ function GrapeVine() {
 /** 菜地：土壤、低矮边框和多排卷心菜组成完整菜畦。 */
 function VegetablePatch({ x, hotspotId }: { x: number; hotspotId?: 'vegetable-patch' }) {
   const ref = useHotspotAnim('vegetable-patch', 'ripple');
+  const step = useQuest(s => s.step);
+  const watered = hotspotId ? Math.max(0, Math.min(3, step - 2)) : 0;
+  const harvested = hotspotId ? Math.max(0, Math.min(3, step - 5)) : 0;
   const patchWidth = STRUCTURES.vegetablePatch[0];
   const patchDepth = STRUCTURES.vegetablePatch[2];
   const plantRows = [
@@ -109,7 +113,8 @@ function VegetablePatch({ x, hotspotId }: { x: number; hotspotId?: 'vegetable-pa
         <boxGeometry args={[patchWidth - 0.4, 0.14, patchDepth - 0.4]} />
         <meshLambertMaterial color="#6b4931" />
       </mesh>
-      {plants.map(({ path, fitHeight, x: plantX, z: plantZ }, index) => (
+      {[0, 1, 2].filter(i => i < watered).map(i => <mesh key={`wet-${i}`} position={[-3+i*3, 0.495, 1.15]} rotation-x={-Math.PI/2}><planeGeometry args={[2.1, 1.2]}/><meshLambertMaterial color="#493527"/></mesh>)}
+      {plants.map(({ path, fitHeight, x: plantX, z: plantZ }, index) => ([29,31,33].slice(0,harvested).includes(index) ? null :
         <ImportedAsset
           key={`${x}-${path}-${index}`}
           path={path}

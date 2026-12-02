@@ -1,3 +1,4 @@
+import { useQuest } from '../quest/store';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -47,7 +48,7 @@ export default function KeyboardMove() {
 
   useFrame(() => {
     const g = useGame.getState();
-    if (g.phase !== 'play') return; // 与 ClickToMove 同一相位闸门
+    if (useQuest.getState().busy || g.phase !== 'play') return; // 与 ClickToMove 同一相位闸门
 
     camera.getWorldDirection(dirVec.current);
     const dir = computeMoveDir(keysRef.current, {
