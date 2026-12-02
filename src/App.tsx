@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import Boundary from './scene/Boundary';
+import EntranceRoad from './scene/EntranceRoad';
 import Lighting from './scene/Lighting';
 import Sections from './scene/Sections';
 import HotspotRegistry from './scene/hotspot-props/HotspotRegistry';
@@ -56,6 +57,7 @@ function Courtyard() {
       >
         <color attach="background" args={['#d7c5ad']} />
         <Lighting />
+        <EntranceRoad />
         <ClickToMove onGroundClick={(p) => console.log('[move]', p)}>
           <Boundary />
           <Suspense fallback={null}>
